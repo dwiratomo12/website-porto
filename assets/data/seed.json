@@ -1,6 +1,30 @@
 {
-  "version": "2026-12-07T02:01:33.847112+00:00",
+  "version": "2026-12-14T02:01:31.458625+00:00",
   "blogs": [
+    {
+      "id": "auto-20261214-1",
+      "title": "Type Safety Is Not Runtime Safety",
+      "slug": "type-safety-is-not-runtime-safety",
+      "excerpt": "Types describe what your code should do at compile time, but they vanish at the boundary. Here's how to treat type checks and runtime validation as two separate layers.",
+      "content": "<img src=\"https://images.unsplash.com/photo-1552664730-d307ca884978?w=1200&h=630&fit=crop\" alt=\"Cover\" class=\"w-full rounded-lg mb-6\" />\n<p class=\"lead text-lg text-gray-300 mb-6\">A compiler that passes is a comfortable feeling. It means no typo slipped through, no field was left undefined, and no argument is in the wrong order. But there is a quiet lie hiding in that green checkmark: types protect the inside of your program, not its edges. The moment data arrives from an API, a database, a message queue, or a user form, the type system is no longer in the room. This post is about treating compile-time guarantees and runtime validation as two different jobs, and building systems that do not confuse them.</p>\n\n<h2 class=\"text-2xl font-bold text-white mt-8 mb-4\">The Boundary Is Where Types End</h2>\n<p class=\"text-gray-300 mb-4\">Inside your codebase, TypeScript can prove that <code>user.email</code> is a string, because you declared it that way. But no amount of interface definition can force an external JSON payload to match it. A third-party service may rename a field, send a number where you expected a string, or omit a property entirely. When you cast with <code>as User</code>, you are not validating anything — you are telling the compiler to stop checking and trust you.</p>\n<p class=\"text-gray-300 mb-4\">The dangerous part is that <code>as</code> feels harmless because it is so common. Every unchecked cast is a promise you made on behalf of data you did not write, and it will be broken by someone else eventually.</p>\n\n<h2 class=\"text-2xl font-bold text-white mt-8 mb-4\">Validation Must Live at the Edge</h2>\n<p class=\"text-gray-300 mb-4\">The fix is not to abandon types — it is to add a validation layer exactly where data crosses the boundary, and to make the validated type the only type the rest of the app sees. A runtime schema parser like Zod does this cleanly:</p>\n<pre><code>import { z } from \"zod\";\n\nconst UserSchema = z.object({\n  id: z.string().uuid(),\n  email: z.string().email(),\n  age: z.number().int().min(0).max(150),\n});\n\ntype User = z.infer&lt;typeof UserSchema&gt;;\n\nfunction ingest(raw: unknown): User {\n  // Throws on the boundary, before bad data can flow inward.\n  return UserSchema.parse(raw);\n}</code></pre>\n<p class=\"text-gray-300 mb-4\">Now the type is <em>derived from</em> the validator, not hand-written alongside it. There is a single source of truth, and the compiler checks your code against a shape that is actually enforced at runtime. The boundary fails loudly and immediately, instead of silently corrupting state.</p>\n\n<h2 class=\"text-2xl font-bold text-white mt-8 mb-4\">What This Means in Practice</h2>\n<p class=\"text-gray-300 mb-4\">Treating type safety and runtime safety as separate layers changes how you build in a few concrete ways:</p>\n<ul class=\"list-disc list-inside text-gray-300 mb-4 space-y-2\">\n<li>Never cast inbound data with <code>as</code>; parse it instead.</li>\n<li>Validate at the controller or gateway, once, rather than defensively inside business logic.</li>\n<li>Version your API contracts and fail fast on unknown shapes.</li>\n<li>Log validation failures with the offending payload so you can spot upstream drift.</li>\n<li>Keep \"compiled\" and \"validated\" as separate concepts in code review.</li>\n</ul>\n<p class=\"text-gray-300 mb-4\">The goal is not paranoia. It is clarity about what each layer actually promises. The type system tells you your own code is internally consistent; the validator tells you the outside world behaved. Conflating the two is how confident, well-typed systems ship quiet, confusing bugs.</p>\n",
+      "category": "Engineering",
+      "tags": [
+        "typescript",
+        "validation",
+        "backend",
+        "engineering"
+      ],
+      "cover_gradient": "from-primary-900/40 to-dark-800",
+      "author": "Dwi Ratomo",
+      "publish_date": "2026-12-14",
+      "read_time": "5 min read",
+      "featured": true,
+      "cover_image": "https://images.unsplash.com/photo-1552664730-d307ca884978?w=1200&h=630&fit=crop",
+      "coverImage": "https://images.unsplash.com/photo-1552664730-d307ca884978?w=1200&h=630&fit=crop",
+      "coverGradient": "from-primary-900/40 to-dark-800",
+      "publishDate": "2026-12-14",
+      "readTime": "5 min read"
+    },
     {
       "id": "auto-20261207-1",
       "title": "Software That Admits What It Doesn't Know",
